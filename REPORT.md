@@ -116,14 +116,14 @@ flowchart TD
     subgraph summarize["③ summarize — 요약"]
         W["LLM 구조화 요약<br/>제목·재해유형·업종·사고일·개요·원인·시사점·근거문장"]
     end
-    subgraph verify["④ verify — 검수"]
+    subgraph verify["④ verify — 검수 (재작성 루프는 이 노드 안에서 기사별로 돎)"]
         V1["코드 검사<br/>URL·출처 / 숫자·날짜 대조 / 근거문장 원문 포함"]
         V2["LLM 검사<br/>사실·수치·근거없는 원인·과장·인사이트 분리"]
         V3{"통과?"}
         R["지적 사항을 넣어 재작성<br/>(최대 1회)"]
         X["해당 기사만 제외<br/>(사유 로그)"]
         V1 --> V2 --> V3
-        V3 -- "실패 · 재작성 0회" --> R --> V1
+        V3 -. "실패 · 재작성 0회 (노드 내부)" .-> R -.-> V1
         V3 -- "실패 · 재작성 1회" --> X
     end
     subgraph publish["⑤ publish — 발행"]
@@ -143,7 +143,7 @@ flowchart TD
     P3 --> L
 ```
 
-LangGraph 그래프는 `START → collect → select → summarize → verify → publish → END` 순서의 직선입니다. 재작성 루프는 기사마다 독립적으로 돌기 때문에 `verify` 노드 안에서 처리합니다. 한 기사가 실패해도 다른 기사의 검수와 발행은 멈추지 않습니다.
+LangGraph 그래프는 `START → collect → select → summarize → verify → publish → END` 순서의 직선입니다. 그림에서 점선으로 그린 재작성 루프는 그래프의 조건부 엣지가 아니라 `verify` 노드 내부 반복문입니다. 재작성 루프는 기사마다 독립적으로 돌기 때문에 `verify` 노드 안에서 처리합니다. 한 기사가 실패해도 다른 기사의 검수와 발행은 멈추지 않습니다.
 
 ---
 
