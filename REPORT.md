@@ -123,7 +123,7 @@ flowchart TD
         R["지적 사항을 넣어 재작성<br/>(최대 1회)"]
         X["해당 기사만 제외<br/>(사유 로그)"]
         V1 --> V2 --> V3
-        V3 -. "실패 · 재작성 0회 (노드 내부)" .-> R -.-> V1
+        V3 -.->|"실패 · 재작성 0회 (노드 내부)"| R -.-> V1
         V3 -- "실패 · 재작성 1회" --> X
     end
     subgraph publish["⑤ publish — 발행"]
@@ -137,7 +137,7 @@ flowchart TD
     F -->|collected| S1
     S4 -->|picked| W
     W -->|drafted| V1
-    V3 -- 통과 -->|verified| P0
+    V3 -->|"통과 (verified)"| P0
     X -.-> P0
     P2 --> L[("logs/run_*.json<br/>수집·점수·검수·발행 기록")]
     P3 --> L
