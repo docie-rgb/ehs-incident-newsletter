@@ -19,7 +19,7 @@ import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated, TypedDict
 
@@ -98,13 +98,19 @@ def parse_stamp(code):
 
 
 def find_incident_date(text, posted):
-    """본문에서 사고 발생일을 찾는다. 없으면 None (게시일과 구분)."""
+    """본문에서 사고 발생일을 찾는다. 없거나 달력에 없는 날짜면 None (게시일과 구분)."""
+    def valid(y, mo, d):
+        try:
+            return date(int(y), int(mo), int(d)).isoformat()
+        except ValueError:                                      # 예: 2026. 13. 45.
+            return None
+
     m = re.search(r"(20\d\d)\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})\s*\.", text)
     if m:
-        return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+        return valid(*m.groups())
     m = re.search(r"\[(\d{1,2})/(\d{1,2})\s*,", text)          # 사고사망 제목 "[12/16, 지역]"
     if m and posted:
-        return f"{posted.year}-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
+        return valid(posted.year, *m.groups())
     return None
 
 
